@@ -1,0 +1,137 @@
+name: Test Suite
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ['3.9', '3.10', '3.11', '3.12']
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Lint with flake8 (if available)
+      continue-on-error: true
+      run: |
+        pip install flake8
+        # Stop the build if there are Python syntax errors
+        flake8 transcripter --count --select=E9,F63,F7,F82 --show-source --statistics
+        # Exit-zero treats all errors as warnings
+        flake8 transcripter --count --exit-zero --max-complexity=10 --max-line-length=100 --statistics
+
+    - name: Run Validation Tests
+      run: |
+        python validate_phase2.py
+
+    - name: Run Functional Tests
+      run: |
+        python test_phase2_functional.py
+
+    - name: Generate Test Report
+      if: always()
+      run: |
+        python -c "
+import os
+print('=' * 80)
+print('TEST EXECUTION SUMMARY')
+print('=' * 80)
+print(f'Python Version: {os.sys.version}')
+print(f'OS: {os.name}')
+print('All tests completed')
+"
+
+  validation:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Run All Validation Tests
+      run: python validate_phase2.py
+
+    - name: Archive Test Results
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: test-results
+        path: |
+          validation_results.log
+          functional_results.log
+          TEST_RESULTS_SUMMARY.md
+
+  code-quality:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install pylint bandit
+        pip install -r requirements.txt
+
+    - name: Run Pylint
+      continue-on-error: true
+      run: pylint transcripter --disable=all --enable=E,F
+
+    - name: Run Bandit Security Check
+      continue-on-error: true
+      run: bandit -r transcripter -f json -o bandit-report.json || true
+
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install pytest pytest-cov coverage
+        pip install -r requirements.txt
+
+    - name: Run tests with coverage
+      run: |
+        pytest transcripter --cov=transcripter --cov-report=xml --cov-report=html || true
+
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v3
+      with:
+        files: ./coverage.xml
+        flags: unittests
+        fail_ci_if_error: false

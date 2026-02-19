@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Task",
+      "Bash(pip --version:*)",
+      "Bash(ffmpeg:*)",
+      "Bash(python -m pip install:*)",
+      "Bash(python -m transcripter:*)",
+      "Bash(python -c:*)",
+      "Bash(python -m py_compile:*)",
+      "Bash(python:*)",
+      "Bash(/c/ClodueSpace/Transcripter/IMPLEMENTATION_COMPLETE.txt:*)",
+      "Bash(tee:*)",
+      "Bash(/c/ClodueSpace/Transcripter/TEST_LOCATIONS.txt:*)",
+      "Bash(ls:*)",
+      "Bash(git init:*)",
+      "Bash(git config:*)",
+      "Bash(/c/ClodueSpace/Transcripter/.gitignore:*)",
+      "Bash(/c/ClodueSpace/Transcripter/.github/workflows/phase2-tests.yml:*)",
+      "Bash(/c/ClodueSpace/Transcripter/requirements.txt:*)",
+      "Bash(/c/ClodueSpace/Transcripter/README.md:*)",
+      "Bash(/c/ClodueSpace/Transcripter/CONTRIBUTING.md:*)",
+      "Bash(/c/ClodueSpace/Transcripter/LICENSE:*)",
+      "Bash(/c/ClodueSpace/Transcripter/GITHUB_SETUP.md:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}
